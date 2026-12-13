@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Agentic Usability Evaluator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">UE</div>
+    <div>
+      <div class="brand-title">Agentic Usability Evaluator</div>
+      <div class="brand-subtitle">Multi-agent GUI evaluation</div>
+    </div>
+  </div>
+  <nav class="topnav">
+    <a href="#upload" class="nav-link active" data-view="upload"><span class="nav-index">01</span>Evaluate</a>
+    <a href="#report" class="nav-link" data-view="report"><span class="nav-index">02</span>Report</a>
+    <a href="#architecture" class="nav-link" data-view="architecture"><span class="nav-index">03</span>Architecture</a>
+  </nav>
+</header>
+
+<main>
+
+  <section id="view-upload" class="view active">
+    <div class="hero">
+      <p class="eyebrow"><span class="eyebrow-dot"></span>IHM Project - Agentic usability evaluation</p>
+      <h1>Find usability problems <span class="hl">before your users do.</span></h1>
+      <p class="hero-copy">Upload a screenshot of a web or mobile interface. Seven specialised agents -
+         perception, layout, accessibility, heuristics, interaction, recommendation and
+         validation - collaborate to produce an evidence-based usability report.</p>
+      <ul class="hero-meta">
+        <li>7 autonomous agents</li>
+        <li>Nielsen's 10 heuristics</li>
+        <li>WCAG accessibility checks</li>
+      </ul>
+    </div>
+
+    <div class="panel-grid">
+      <div class="card upload-card">
+        <h2><span class="sec-index">01</span>Provide an interface</h2>
+        <form id="analyze-form">
+          <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Upload a screenshot">
+            <input type="file" id="file-input" accept="image/*" hidden>
+            <div class="dz-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/>
+              </svg>
+            </div>
+            <div class="dz-text">Drag &amp; drop a screenshot, or <span class="dz-link">browse</span></div>
+            <div id="file-chosen" class="dz-file"></div>
+          </div>
+
+          <div class="field-row">
+            <label for="interface-name">Interface name</label>
+            <input type="text" id="interface-name" placeholder="e.g. University registration form">
+          </div>
+          <div class="field-row">
+            <label for="interface-url">Demo URL (optional, for interaction simulation)</label>
+            <input type="text" id="interface-url" placeholder="http://localhost:3000/register">
+          </div>
+
+          <div class="examples-row">
+            <span>Or try an example:</span>
+            <div id="examples-list" class="examples-list"></div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">Run usability evaluation</button>
+        </form>
+      </div>
+
+      <div class="card pipeline-card">
+        <h2><span class="sec-index">02</span>Agent pipeline</h2>
+        <ul class="pipeline-steps" aria-live="polite" aria-label="Agent pipeline progress">
+          <li data-step="perception"><span class="dot"></span>Interface Perception <small>OCR + element detection</small></li>
+          <li data-step="layout"><span class="dot"></span>Layout Analysis <small>Alignment &amp; spacing</small></li>
+          <li data-step="accessibility"><span class="dot"></span>Accessibility <small>Contrast &amp; target size</small></li>
+          <li data-step="heuristics"><span class="dot"></span>Heuristic Evaluation <small>Nielsen's 10 heuristics</small></li>
+          <li data-step="interaction"><span class="dot"></span>Interaction Simulation <small>Playwright tasks</small></li>
+          <li data-step="recommendation"><span class="dot"></span>Recommendation <small>Prioritised fixes</small></li>
+          <li data-step="validation"><span class="dot"></span>Validation <small>Evidence consistency</small></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-report" class="view">
+    <div id="report-empty" class="empty-state">
+      <p>No report yet. Run an evaluation from the <a href="#upload" data-view-link="upload">Evaluate</a> tab.</p>
+    </div>
+    <div id="report-content" class="report-content" hidden>
+      <div class="report-header">
+        <div>
+          <h1 id="report-title">Usability Evaluation Report</h1>
+          <div id="report-meta" class="report-meta"></div>
+        </div>
+        <div class="report-actions">
+          <button id="download-json" class="btn-ghost">Download JSON</button>
+          <button id="download-html" class="btn-ghost">Download HTML</button>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="summary-grid"></div>
+
+      <figure class="evidence-wrap">
+        <img id="evidence-img" alt="Annotated evidence screenshot">
+        <figcaption id="evidence-caption">Annotated evidence</figcaption>
+      </figure>
+
+      <div class="filters" id="filters"></div>
+
+      <div id="issues-list" class="issues-list"></div>
+    </div>
+  </section>
+
+  <section id="view-architecture" class="view">
+    <p class="eyebrow"><span class="eyebrow-dot"></span>System design</p>
+    <h1>System architecture</h1>
+    <p class="arch-intro">Screenshot in, structured usability report out - orchestrated as a
+      coordinated multi-agent graph (LangGraph), with a deterministic sequential fallback.</p>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-node">Input<br><small>Screenshot + optional URL</small></div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-node">Perception<br><small>OCR, elements, bounding boxes</small></div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-node">Analysis<br><small>Layout + accessibility + heuristics</small></div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-node highlight">Coordinator<br><small>LangGraph state / routing</small></div>
+      </div>
+      <div class="arch-row reverse">
+        <div class="arch-node">Interaction<br><small>Playwright tasks / evidence</small></div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-node">Recommendation<br><small>Prioritised, actionable fixes</small></div>
+        <div class="arch-arrow">&#8594;</div>
+        <div class="arch-node">Validation<br><small>Evidence &amp; consistency check</small></div>
+      </div>
+      <div class="arch-row">
+        <div class="arch-node final">Final report<br><small>Issue · evidence · severity · recommendation · confidence</small></div>
+      </div>
+    </div>
+    <p class="arch-note">Human review remains the reference for research evaluation.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  Agentic AI System for Automatic Usability Evaluation of Graphical Interfaces &middot; IHM Project
+</footer>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>

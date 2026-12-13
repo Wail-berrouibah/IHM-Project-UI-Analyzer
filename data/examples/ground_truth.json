@@ -1,0 +1,119 @@
+{
+  "examples": [
+    {
+      "file": "example_1_registration.png",
+      "issues": [
+        {
+          "category": "accessibility-forms",
+          "region": [
+            190,
+            470,
+            600,
+            490
+          ],
+          "note": "Required fields not marked"
+        },
+        {
+          "category": "layout-hierarchy",
+          "region": [
+            190,
+            400,
+            460,
+            445
+          ],
+          "note": "Submit/Cancel inconsistent style"
+        },
+        {
+          "category": "heuristic-visibility",
+          "region": [
+            190,
+            495,
+            700,
+            515
+          ],
+          "note": "No visible feedback/progress"
+        },
+        {
+          "category": "accessibility-contrast",
+          "region": [
+            200,
+            242,
+            480,
+            278
+          ],
+          "note": "Pale placeholder text"
+        }
+      ]
+    },
+    {
+      "file": "example_2_login.png",
+      "issues": [
+        {
+          "category": "accessibility-target-size",
+          "region": [
+            640,
+            322,
+            660,
+            342
+          ],
+          "note": "Icon-sized control below 24px"
+        }
+      ]
+    },
+    {
+      "file": "example_3_dashboard_overload.png",
+      "issues": [
+        {
+          "category": "heuristic-minimalism",
+          "region": [
+            40,
+            130,
+            940,
+            250
+          ],
+          "note": "8 equally weighted buttons"
+        }
+      ]
+    },
+    {
+      "file": "example_4_checkout.png",
+      "issues": [
+        {
+          "category": "layout-alignment",
+          "region": [
+            690,
+            200,
+            790,
+            258
+          ],
+          "note": "CVV field misaligned vs row grid"
+        },
+        {
+          "category": "layout-hierarchy",
+          "region": [
+            190,
+            320,
+            470,
+            362
+          ],
+          "note": "Pay/Back inconsistent style"
+        }
+      ]
+    },
+    {
+      "file": "example_5_settings_spacing.png",
+      "issues": [
+        {
+          "category": "layout-spacing",
+          "region": [
+            40,
+            130,
+            500,
+            500
+          ],
+          "note": "Inconsistent vertical gaps between rows"
+        }
+      ]
+    }
+  ]
+}
