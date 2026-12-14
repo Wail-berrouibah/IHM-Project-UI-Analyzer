@@ -9,6 +9,7 @@ import cv2
 import numpy as np
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+from reports.quality import compute_quality_metrics
 from state import PipelineState
 
 TEMPLATE_DIR = os.path.join(os.path.dirname(__file__), "templates")
@@ -75,4 +76,8 @@ def render_evidence_image(image_path: str, report: dict, out_path: str) -> str:
 
 def render_html_report(report: dict, evidence_image_rel_path: str | None = None) -> str:
     template = _env.get_template("report_template.html")
-    return template.render(report=report, evidence_image=evidence_image_rel_path)
+    return template.render(
+        report=report,
+        evidence_image=evidence_image_rel_path,
+        metrics=compute_quality_metrics(report),
+    )

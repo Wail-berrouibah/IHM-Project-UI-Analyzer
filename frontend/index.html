@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="dark">
 <title>Agentic Usability Evaluator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/style.css">
+<link rel="stylesheet" href="/static/css/style.css?v=5">
 </head>
 <body>
 
@@ -102,10 +99,19 @@
           <div id="report-meta" class="report-meta"></div>
         </div>
         <div class="report-actions">
+          <button id="download-pdf" class="btn-solid">Download PDF</button>
           <button id="download-json" class="btn-ghost">Download JSON</button>
           <button id="download-html" class="btn-ghost">Download HTML</button>
         </div>
       </div>
+
+      <section class="metrics-section" aria-labelledby="metrics-title">
+        <div class="metrics-header">
+          <h2 id="metrics-title">Quality metrics</h2>
+          <span class="metrics-hint">From this analysis</span>
+        </div>
+        <div id="progress-grid" class="progress-grid"></div>
+      </section>
 
       <div class="summary-grid" id="summary-grid"></div>
 
@@ -155,6 +161,6 @@
   Agentic AI System for Automatic Usability Evaluation of Graphical Interfaces &middot; IHM Project
 </footer>
 
-<script src="/static/js/app.js"></script>
+<script src="/static/js/app.js?v=6"></script>
 </body>
 </html>

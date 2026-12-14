@@ -5,18 +5,20 @@ Or:        python app.py
 """
 from __future__ import annotations
 
+import base64
 import json
 import logging
 import os
 import shutil
 import uuid
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from agents.coordinator import run_pipeline
+from reports.pdf import render_pdf_report
 from reports.render import render_evidence_image, render_html_report, to_report_dict
 
 logging.basicConfig(level=logging.INFO)
@@ -42,7 +44,8 @@ app.add_middleware(
 
 
 @app.get("/", response_class=HTMLResponse)
-def index():
+def index(response: Response):
+    response.headers["Cache-Control"] = "no-store"
     with open(os.path.join(FRONTEND_DIR, "index.html"), "r", encoding="utf-8") as f:
         return f.read()
 
@@ -126,6 +129,53 @@ def get_report_json(run_id: str):
         raise HTTPException(404, "Report not found")
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
+
+@app.get("/api/runs/{run_id}/report.pdf")
+async def get_report_pdf(run_id: str):
+    run_dir = os.path.join(RUNS_DIR, run_id)
+    json_path = os.path.join(run_dir, "report.json")
+    if not os.path.isfile(json_path):
+        raise HTTPException(404, "Report not found")
+
+    with open(json_path, "r", encoding="utf-8") as f:
+        report = json.load(f)
+    html = render_html_report(report, evidence_image_rel_path=f"/api/runs/{run_id}/evidence.png")
+    with open(os.path.join(run_dir, "report.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+    evidence_path = os.path.join(run_dir, "evidence.png")
+    evidence_uri = None
+    if os.path.isfile(evidence_path):
+        with open(evidence_path, "rb") as f:
+            evidence_uri = "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+    pdf_html = render_html_report(report, evidence_image_rel_path=evidence_uri)
+
+    pdf_path = os.path.join(run_dir, "report.pdf")
+    template_path = os.path.join(BASE_DIR, "reports", "templates", "report_template.html")
+    stale = os.path.isfile(pdf_path) and any(
+        os.path.getmtime(pdf_path) < os.path.getmtime(source)
+        for source in (json_path, template_path)
+        if os.path.isfile(source)
+    )
+    if not os.path.isfile(pdf_path) or stale:
+        tmp_path = os.path.join(run_dir, "report.pdf.tmp")
+        rendered, error = await render_pdf_report(pdf_html, tmp_path)
+        if not rendered:
+            if os.path.isfile(tmp_path):
+                os.remove(tmp_path)
+            raise HTTPException(
+                503,
+                error or "PDF export is unavailable. Run 'playwright install chromium' "
+                "or install Microsoft Edge/Google Chrome, then retry.",
+            )
+        os.replace(tmp_path, pdf_path)
+    return FileResponse(
+        pdf_path,
+        media_type="application/pdf",
+        filename=f"usability-report-{run_id}.pdf",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 if __name__ == "__main__":
